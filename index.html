@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14233b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LED계산기">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>LED 안내전광판 제안서 통합 계산기</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1c2430;--mute:#6b7685;--line:#dfe4ec;--pri:#1f5fbf;--pri2:#e8f0fc;--ok:#157347;--warn:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+header{background:#14233b;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 0;font-size:12px;color:#aebbd0}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+section h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
+section h2 .n{background:var(--pri);color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.s12{grid-column:span 12}.s6{grid-column:span 6}.s4{grid-column:span 4}.s8{grid-column:span 8}
+@media(max-width:900px){.s6,.s4,.s8{grid-column:span 12}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);min-width:0}
+input[type=number]{width:110px}
+input.w{width:170px}
+button{font:inherit;border:1px solid var(--pri);background:var(--pri2);color:var(--pri);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{background:var(--pri);color:#fff}
+button.sm{padding:3px 8px;font-size:12px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:6px}
+.k{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.k b{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.k span{font-size:17px;font-weight:700}
+.k small{display:block;color:var(--mute);font-size:11px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+th{background:#f1f4f9}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.warn{color:var(--warn)}
+.ok{color:var(--ok)}
+#grid{display:grid;gap:2px;margin-top:8px;max-width:100%;overflow:auto}
+#grid div{font-size:9px;color:#fff;display:flex;align-items:center;justify-content:center;min-height:18px;border-radius:2px;text-shadow:0 0 2px #0006}
+textarea{width:100%;height:210px;font-family:inherit;line-height:1.55}
+.hint{background:#fff8e6;border:1px solid #f0dca4;border-radius:8px;padding:8px 10px;font-size:12px;color:#7a5a00;margin-bottom:8px}
+
+header{background:linear-gradient(135deg,#102a52,#1f5fbf);box-shadow:0 2px 8px #0003}
+header h1{font-size:20px;letter-spacing:-.3px}
+section{box-shadow:0 1px 3px #1c24300d;border-left:4px solid var(--pri)}
+section h2{font-size:16px;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+section h2 .n{width:24px;height:24px;font-size:13px}
+.nav{max-width:1280px;margin:12px auto 0;padding:0 16px;display:flex;flex-wrap:wrap;gap:6px}
+.nav button{border-radius:999px;background:#fff;font-size:12px;padding:4px 12px}
+.nav button:hover{background:var(--pri);color:#fff}
+.k{background:linear-gradient(#fff,#f5f8fc)}
+.k span{color:var(--pri)}
+input:focus,select:focus,textarea:focus{outline:2px solid #9bbcf0;border-color:var(--pri)}
+tbody tr:nth-child(even){background:#fafbfd}
+thead th{position:sticky;top:0}
+.note{line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>LED 안내전광판 제안서 통합 계산기</h1>
+  <p>비율 · 해상도 · 캐비닛 · 전력 · 포트설계를 한 화면에서 — 1번 기본 사양에 크기를 입력하면 나머지가 자동으로 연동됩니다.</p>
+</header>
+<nav class="nav" id="nav"></nav>
+<main>
+
+<section class="s12">
+  <h2 id="sec1"><span class="n">1</span>기본 사양 (여기만 입력하면 전체 연동)</h2>
+  <div class="row">
+    <label>사업명<input class="w" id="proj" placeholder="예) ○○시청 LED 안내전광판"></label>
+    <label>설치장소<input class="w" id="place" placeholder="예) 1층 로비"></label>
+    <label><b style="color:var(--pri)">설치 가로 (mm) ★</b><input type="number" id="sw" value="2000" min="1" style="border-color:var(--pri);font-weight:700"></label>
+    <label><b style="color:var(--pri)">설치 세로 (mm) ★</b><input type="number" id="sh" value="1500" min="1" style="border-color:var(--pri);font-weight:700"></label>
+    <label>맞춤 기준
+      <select id="fit">
+        <option value="floor">입력 크기 이하</option>
+        <option value="round">가장 가까운 크기</option>
+        <option value="ceil">입력 크기 이상</option>
+      </select></label>
+    <label>캐비닛 모델
+      <select id="model">
+        <option value="640,480,i">SMD/GOB (640×480)</option>
+        <option value="600,337.5,i">COB (600×337.5)</option>
+        <option value="960,960,o">옥외형 (960×960)</option>
+        <option value="1000,1000,o">옥외형 (1,000×1,000)</option>
+      </select></label>
+    <label>피치 (mm)<select id="pitch"></select></label>
+    <label>가로 캐비닛 수(열) 자동<input type="number" id="cols" value="3" readonly style="background:#f6f8fb"></label>
+    <label>세로 캐비닛 수(행) 자동<input type="number" id="rows" value="4" readonly style="background:#f6f8fb"></label>
+  </div>
+  <p class="note">설치 가로·세로 크기가 기준입니다. 선택한 캐비닛 모델 규격에 맞춰 열/행 수량이 자동 결정되고, 피치 선택지도 모델별로 바뀝니다.</p>
+  <div class="kpi" id="kpi"></div>
+</section>
+
+<section class="s12">
+  <h2 id="sec2"><span class="n">2</span>입력한 크기 기준 모델·피치별 제안</h2>
+  <div id="prop"><p class="note">①에 입력한 크기 기준으로 모델별·피치별 구성안을 비교합니다. [적용]을 누르면 모델과 피치가 ①에 반영됩니다.</p></div>
+</section>
+
+<section class="s6">
+  <h2 id="sec3"><span class="n">3</span>전력 · 차단기 검토 (220V 단상)</h2>
+  <div class="row">
+    <label>최대 전력 밀도 (W/㎡)<input type="number" id="wmax" value="600"></label>
+    <label>평균 전력 밀도 (W/㎡)<input type="number" id="wavg" value="200"></label>
+  </div>
+  <div class="kpi" id="powK"></div>
+  <table style="margin-top:10px"><thead><tr><th>차단기</th><th>최대 용량</th><th>권장 용량</th><th>권장 배선</th><th>판정</th></tr></thead><tbody id="brk"></tbody></table>
+  <p class="note warn">전력 밀도(W/㎡)는 제가 둔 가정 기본값입니다. 제품 사양서의 Max/Avg 값으로 바꿔 입력하세요. 전체 흰색 표출 시 순간 피크가 발생하므로 차단기 용량에 약 80% 여유를 둡니다.</p>
+</section>
+
+<section class="s6">
+  <h2 id="sec4"><span class="n">4</span>컨트롤러 포트 설계</h2>
+  <div class="row">
+    <label>포트당 허용 픽셀
+      <select id="cap">
+        <option value="650000">650,000 (NovaStar 권장)</option>
+        <option value="655360">655,360 (이론상 최대)</option>
+        <option value="325000">325,000 (120Hz 설정)</option>
+      </select></label>
+  </div>
+  <div class="kpi" id="portK"></div>
+  <p class="note warn">[이론]은 전체 픽셀÷허용량(올림)입니다. [실무]는 캐비닛 단위로 끊어 할당하는 제 근사식이며, 원본 계산기의 루핑 규칙과 다를 수 있으니 참고용으로 보세요.</p>
+  <div id="grid"></div>
+  <p class="note">아래 배치도: 캐비닛을 지그재그(뱀 모양) 순서로 포트별 색상 구분. 숫자는 포트 번호(각 포트의 첫 캐비닛에 표시).</p>
+</section>
+
+<section class="s6">
+  <h2 id="sec5"><span class="n">5</span>해상도·인치로 설치 크기 역산</h2>
+  <div class="hint">목표 해상도나 대각선 인치를 넣고 버튼을 누르면 ①의 설치 가로·세로(mm)가 선택한 모델·피치 기준으로 채워집니다.</div>
+  <div class="row">
+    <label>목표 해상도 W(px)<input type="number" id="rw"></label>
+    <label>H(px)<input type="number" id="rh"></label>
+    <button id="bRes">해상도 → 수량</button>
+  </div>
+  <div class="row" id="presets"></div>
+  <div class="row">
+    <label>대각선 목표(인치)<input type="number" id="dg" placeholder="예) 55"></label>
+    <label>기준 비율<select id="dgr"><option value="16,9">16:9</option><option value="4,3">4:3</option><option value="16,10">16:10</option><option value="21,9">21:9</option></select></label>
+    <button id="bDiag">인치 → 수량</button>
+  </div>
+  <p class="note">해상도는 올림, 인치는 가장 가까운 캐비닛 수로 환산한 크기를 ①에 넣습니다.</p>
+</section>
+
+<section class="s6">
+  <h2 id="sec6"><span class="n">6</span>화면 비율</h2>
+  <div class="kpi" id="ratioK"></div>
+  <div class="row" style="margin-top:10px">
+    <label>기준 비율<select id="rr"><option value="16,9">16:9 (와이드)</option><option value="4,3">4:3 (일반)</option><option value="16,10">16:10</option><option value="21,9">21:9</option></select></label>
+    <label>가로 입력<input type="number" id="rbw" placeholder="가로"></label>
+    <label>→ 세로<input type="text" id="rbh" readonly style="width:110px;background:#f6f8fb"></label>
+    <label>세로 입력<input type="number" id="rbh2" placeholder="세로"></label>
+    <label>→ 가로<input type="text" id="rbw2" readonly style="width:110px;background:#f6f8fb"></label>
+  </div>
+  <p class="note">비율 보조 계산(단위 무관: mm, px 모두 사용 가능).</p>
+</section>
+
+<section class="s12">
+  <h2 id="sec7"><span class="n">7</span>제안서용 사양 요약 (복사해서 붙여넣기)</h2>
+  <textarea id="sum" readonly></textarea>
+  <div class="row"><button id="copy">요약 복사</button><span id="cmsg" class="note"></span></div>
+</section>
+
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const F=(n,d=0)=>isFinite(n)?n.toLocaleString('ko-KR',{maximumFractionDigits:d}):'-';
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const PRE={HD:[1280,720],FHD:[1920,1080],QHD:[2560,1440],'4K':[3840,2160],QXGA:[2048,1536]};
+Object.entries(PRE).forEach(([k,v])=>{const b=document.createElement('button');b.className='sm';b.textContent=k+' '+v[0]+'×'+v[1];b.onclick=()=>{$('rw').value=v[0];$('rh').value=v[1];};$('presets').appendChild(b)});
+const BR=[{a:20,max:4.4,rec:3.5,sq:'2.5SQ 이상'},{a:30,max:6.6,rec:5.2,sq:'4SQ 이상'},{a:40,max:8.8,rec:7.0,sq:'6SQ 이상'}];
+
+function fillPitch(){
+  const m=MODELS.find(x=>x.val===$('model').value),old=$('pitch').value;
+  $('pitch').innerHTML=m.p.map(p=>`<option value="${p}">P${p}</option>`).join('');
+  $('pitch').value=m.p.map(String).includes(old)?old:String(m.def);
+}
+function autoFit(){
+  const m=MODELS.find(x=>x.val===$('model').value);
+  const fn=$('fit').value==='ceil'?Math.ceil:$('fit').value==='floor'?Math.floor:Math.round;
+  const W=+$('sw').value,H=+$('sh').value;
+  if(W>0)$('cols').value=Math.max(1,fn(W/m.w));
+  if(H>0)$('rows').value=Math.max(1,fn(H/m.h));
+}
+function spec(){
+  const [cw,ch,t]=$('model').value.split(',');
+  const cabW=+cw,cabH=+ch,pitch=Math.max(+$('pitch').value,0.01);
+  const cols=Math.max(1,Math.floor(+$('cols').value||1)),rows=Math.max(1,Math.floor(+$('rows').value||1));
+  const pxW=Math.round(cabW/pitch),pxH=Math.round(cabH/pitch);
+  return {cabW,cabH,type:t,pitch,cols,rows,pxW,pxH,pxCab:pxW*pxH,n:cols*rows,
+    W:cabW*cols,H:cabH*rows,resW:pxW*cols,resH:pxH*rows};
+}
+function K(l,v,s){return `<div class="k"><b>${l}</b><span>${v}</span>${s?`<small>${s}</small>`:''}</div>`}
+
+function calc(){
+  autoFit();
+  const s=spec();
+  const total=s.resW*s.resH, area=s.W*s.H/1e6, diag=Math.hypot(s.W,s.H)/25.4;
+  $('kpi').innerHTML=
+    K('총 캐비닛',F(s.n)+' 장',`${s.cols}열 × ${s.rows}행`)+
+    K('설치 크기',`${F(s.W,1)} × ${F(s.H,1)} mm`,`${F(s.W/1000,2)} × ${F(s.H/1000,2)} m`)+
+    K('면적',F(area,2)+' ㎡',`대각선 약 ${F(diag,1)}인치`)+
+    K('최종 해상도',`${F(s.resW)} × ${F(s.resH)}`,`캐비닛당 ${s.pxW}×${s.pxH} px`)+
+    K('최대 전력',F(area*(+$('wmax').value||0)/1000,2)+' kW',`전류 약 ${F(area*(+$('wmax').value||0)/220,1)} A`)+
+    K('평균 전력',F(area*(+$('wavg').value||0)/1000,2)+' kW');
+
+  // 비율
+  const g=gcd(s.resW,s.resH), r=s.resW/s.resH;
+  const std=[[16,9],[4,3],[16,10],[21,9]];
+  let near=std.reduce((a,b)=>Math.abs(b[0]/b[1]-r)<Math.abs(a[0]/a[1]-r)?b:a);
+  $('ratioK').innerHTML=
+    K('화면 비율(정수비)',`${s.resW/g} : ${s.resH/g}`)+
+    K('소수 비율',`${F(r,3)} : 1`)+
+    K('가장 가까운 표준',`${near[0]}:${near[1]}`,`오차 ${F(Math.abs(near[0]/near[1]-r)/r*100,1)}%`);
+
+  // 전력
+  const mk=area*(+$('wmax').value||0)/1000, ak=area*(+$('wavg').value||0)/1000;
+  const amax=mk*1000/220;
+  const pick=BR.find(b=>mk<=b.rec);
+  const need=pick?1:Math.ceil(mk/BR[2].rec);
+  $('powK').innerHTML=K('최대 전력',F(mk,2)+' kW',`전류 약 ${F(amax,1)} A`)+K('평균 전력',F(ak,2)+' kW')+
+    K('권장 차단기',pick?pick.a+'A 1회로':`40A × ${need}회로 분할`,pick?'배선 '+pick.sq:'회로 분리 필요');
+  $('brk').innerHTML=BR.map(b=>{
+    const okr=mk<=b.rec, okm=mk<=b.max;
+    return `<tr><td>${b.a}A</td><td>${b.max} kW</td><td>${b.rec} kW</td><td>${b.sq}</td><td class="${okr?'ok':okm?'warn':''}">${okr?'적합':okm?'한계(비권장)':'초과'}</td></tr>`}).join('');
+
+  // 포트
+  const cap=+$('cap').value;
+  const theo=Math.ceil(total/cap);
+  const per=Math.floor(cap/s.pxCab);
+  const prac=per>0?Math.ceil(s.n/per):NaN;
+  $('portK').innerHTML=K('[이론] 포트 수',F(theo)+' 포트',`${F(total)} ÷ ${F(cap)}`)+
+    K('[실무] 포트 수',per>0?F(prac)+' 포트':'캐비닛 1장이 허용량 초과',per>0?`포트당 캐비닛 ${per}장 이하`:'')+
+    K('캐비닛당 픽셀',F(s.pxCab)+' px');
+  drawGrid(s,per);
+  summary(s,{total,area,diag,mk,ak,pick,need,theo,prac,per,cap,g});
+  propose();
+}
+function drawGrid(s,per){
+  const el=$('grid');el.innerHTML='';
+  if(per<1||s.cols>40||s.rows>40){el.style.display='none';return}
+  el.style.display='grid';
+  el.style.gridTemplateColumns=`repeat(${s.cols},minmax(22px,44px))`;
+  const idx=[];
+  for(let r=0;r<s.rows;r++){const row=[];for(let c=0;c<s.cols;c++)row.push([r,c]);if(r%2)row.reverse();idx.push(...row)}
+  const port={};idx.forEach((p,i)=>port[p[0]+','+p[1]]=[Math.floor(i/per),i%per===0]);
+  for(let r=0;r<s.rows;r++)for(let c=0;c<s.cols;c++){
+    const [p,first]=port[r+','+c];const d=document.createElement('div');
+    d.style.background=`hsl(${(p*47)%360} 55% 42%)`;d.textContent=first?'P'+(p+1):'';el.appendChild(d)}
+}
+function summary(s,x){
+  const t=[];
+  t.push(`■ 사업명: ${$('proj').value||'(미입력)'}   설치장소: ${$('place').value||'(미입력)'}`);
+  t.push(`■ 구성: ${$('model').selectedOptions[0].text} / P${s.pitch} / ${s.cols}열 × ${s.rows}행 = ${s.n}장`);
+  t.push(`■ 설치 크기: 가로 ${F(s.W,1)}mm × 세로 ${F(s.H,1)}mm (${F(x.area,2)}㎡, 대각선 약 ${F(x.diag,1)}인치)`);
+  t.push(`■ 해상도: ${F(s.resW)} × ${F(s.resH)} px (비율 ${s.resW/x.g}:${s.resH/x.g}, 총 ${F(x.total)} px)`);
+  t.push(`■ 전력(220V 단상): 최대 약 ${F(x.mk,2)}kW / 평균 약 ${F(x.ak,2)}kW, ${x.pick?x.pick.a+'A 차단기(배선 '+x.pick.sq+')':'40A × '+x.need+'회로 분할'} 권장`);
+  t.push(`■ 컨트롤러: 포트당 ${F(x.cap)}px 기준 이론 ${F(x.theo)}포트 / 실무 ${isFinite(x.prac)?F(x.prac):'-'}포트`);
+  t.push('※ 전력·포트는 참고용 산출값이며 최종 설계는 제품 사양서와 현장 조건으로 확인 필요');
+  $('sum').value=t.join('\n');
+}
+
+// 크기 → 제품 제안
+const MODELS=[
+  {val:'640,480,i',name:'SMD/GOB 640×480',w:640,h:480,p:[1.25,2,2.5,4,5],def:2.5},
+  {val:'600,337.5,i',name:'COB 600×337.5',w:600,h:337.5,p:[1.5625,1.875,2.5,3.125],def:1.875},
+  {val:'960,960,o',name:'옥외형 960×960',w:960,h:960,p:[4,5,6.67,8,10],def:6.67},
+  {val:'1000,1000,o',name:'옥외형 1,000×1,000',w:1000,h:1000,p:[5,6.25,8,10],def:6.25}
+];
+function propose(){
+  const W=+$('sw').value,H=+$('sh').value,box=$('prop');
+  if(!(W>0&&H>0)){box.innerHTML='<p class="note">①에 입력한 크기 기준으로 모델별·피치별 구성안을 비교합니다. [적용]을 누르면 모델과 피치가 ①에 반영됩니다.</p>';return}
+  const mode=$('fit').value,fn=mode==='ceil'?Math.ceil:mode==='floor'?Math.floor:Math.round;
+  const wmax=+$('wmax').value||0;
+  const list=MODELS.map(m=>{
+    const cols=Math.max(1,fn(W/m.w)),rows=Math.max(1,fn(H/m.h));
+    const aw=cols*m.w,ah=rows*m.h;
+    return {m,cols,rows,aw,ah,ew:(aw-W)/W*100,eh:(ah-H)/H*100,score:Math.abs(aw-W)/W+Math.abs(ah-H)/H};
+  }).sort((a,b)=>a.score-b.score);
+  const sg=v=>(v>0?'+':'')+F(v,1)+'%';
+  let h=`<table><thead><tr><th>추천</th><th>모델</th><th>구성</th><th>제안 크기(mm)</th><th>오차(가로/세로)</th><th>피치</th><th>해상도</th><th>최대전력</th><th></th></tr></thead><tbody>`;
+  list.forEach((x,i)=>{
+    const area=x.aw*x.ah/1e6;
+    x.m.p.forEach((p,j)=>{
+      const pw=Math.round(x.m.w/p),ph=Math.round(x.m.h/p);
+      h+=`<tr${i===0?' style="background:#f3f8ff"':''}>`+
+        (j===0?`<td rowspan="${x.m.p.length}">${i===0?'<b class="ok">★ 최적</b>':(i+1)+'순위'}</td><td rowspan="${x.m.p.length}">${x.m.name}</td><td rowspan="${x.m.p.length}">${x.cols}열×${x.rows}행<br>(${x.cols*x.rows}장)</td><td rowspan="${x.m.p.length}">${F(x.aw,1)} × ${F(x.ah,1)}</td><td rowspan="${x.m.p.length}" class="${Math.abs(x.ew)<=5&&Math.abs(x.eh)<=5?'ok':'warn'}">${sg(x.ew)} / ${sg(x.eh)}</td>`:'')+
+        `<td>P${p}</td><td>${F(pw*x.cols)} × ${F(ph*x.rows)}</td><td>${F(area*wmax/1000,2)} kW</td>`+
+        `<td><button class="sm" data-v="${x.m.val}" data-p="${p}" data-c="${x.cols}" data-r="${x.rows}">적용</button></td></tr>`;
+    });
+  });
+  box.innerHTML=h+'</tbody></table><p class="note">모델 규격 기준 정수 개 배치이므로 입력 크기와 오차가 생깁니다. 오차 ±5% 이내는 초록색입니다. 피치 목록은 제가 정한 후보값이며 실제 보유 제품에 맞게 확인하세요. 최대전력은 ③의 전력 밀도 기준 추정치입니다.</p>';
+  box.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{
+    $('model').value=b.dataset.v;fillPitch();$('pitch').value=b.dataset.p;calc();
+    $('kpi').scrollIntoView({behavior:'smooth',block:'center'});
+  });
+}
+// 연동 버튼
+$('bRes').onclick=()=>{const s=spec();const w=+$('rw').value,h=+$('rh').value;const c=w>0?Math.max(1,Math.ceil(w/s.pxW)):s.cols,r=h>0?Math.max(1,Math.ceil(h/s.pxH)):s.rows;$('sw').value=c*s.cabW;$('sh').value=r*s.cabH;calc()};
+$('bDiag').onclick=()=>{const s=spec();const d=+$('dg').value;if(!(d>0))return;const [a,b]=$('dgr').value.split(',').map(Number);
+  const k=d*25.4/Math.hypot(a,b);const W=a*k,H=b*k;$('sw').value=Math.round(W);$('sh').value=Math.round(H);calc()};
+// 비율 보조
+function rb(){const [a,b]=$('rr').value.split(',').map(Number);
+  const w=+$('rbw').value,h=+$('rbh2').value;
+  $('rbh').value=w>0?F(w*b/a,2):'';$('rbw2').value=h>0?F(h*a/b,2):''}
+['rr','rbw','rbh2'].forEach(i=>$(i).addEventListener('input',rb));
+// 전체 연동
+['pitch','sw','sh','fit','wmax','wavg','cap','proj','place'].forEach(i=>$(i).addEventListener('input',calc));
+$('model').addEventListener('input',()=>{fillPitch();calc()});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').value);$('cmsg').textContent='복사되었습니다.'}catch(e){$('sum').select();$('cmsg').textContent='선택되었습니다. Ctrl+C로 복사하세요.'}};
+fillPitch();calc();
+(function(){const names=['기본 사양','크기별 제안','전력·차단기','포트 설계','해상도 역산','화면 비율','제안서 요약'];
+ names.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;b.onclick=()=>{try{$('sec'+(i+1)).scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}};$('nav').appendChild(b)})})();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
