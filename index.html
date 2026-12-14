@@ -85,18 +85,12 @@ thead th{position:sticky;top:0}
         <option value="round">가장 가까운 크기</option>
         <option value="ceil">입력 크기 이상</option>
       </select></label>
-    <label>캐비닛 모델
-      <select id="model">
-        <option value="640,480,i">SMD/GOB (640×480)</option>
-        <option value="600,337.5,i">COB (600×337.5)</option>
-        <option value="960,960,o">옥외형 (960×960)</option>
-        <option value="1000,1000,o">옥외형 (1,000×1,000)</option>
-      </select></label>
-    <label>피치 (mm)<select id="pitch"></select></label>
-    <label>가로 캐비닛 수(열) 자동<input type="number" id="cols" value="3" readonly style="background:#f6f8fb"></label>
-    <label>세로 캐비닛 수(행) 자동<input type="number" id="rows" value="4" readonly style="background:#f6f8fb"></label>
+    <label>캐비닛 모델 (단가표 기준)<select id="model" style="max-width:290px"></select></label>
+    <label>피치 (모델 기준)<input type="text" id="pitch" readonly style="width:90px;background:#f6f8fb"></label>
+    <label><b style="color:var(--pri)">가로 캐비닛 수(열)</b><input type="number" id="cols" value="3" min="1" step="1" style="border-color:var(--pri)"></label>
+    <label><b style="color:var(--pri)">세로 캐비닛 수(행)</b><input type="number" id="rows" value="4" min="1" step="1" style="border-color:var(--pri)"></label>
   </div>
-  <p class="note">설치 가로·세로 크기가 기준입니다. 선택한 캐비닛 모델 규격에 맞춰 열/행 수량이 자동 결정되고, 피치 선택지도 모델별로 바뀝니다.</p>
+  <p class="note">설치 가로·세로 크기가 기준입니다. 캐비닛 모델은 단가표(24개) 기준이며, 모델에 따라 캐비닛 크기와 피치가 정해집니다. 선택한 모델 규격에 맞춰 열/행 수량이 자동 결정됩니다. 반대로 캐비닛 수량(열·행)을 직접 입력하면 설치 가로·세로 크기가 자동으로 산정됩니다.</p>
   <div class="kpi" id="kpi"></div>
 </section>
 
@@ -178,24 +172,28 @@ const PRE={HD:[1280,720],FHD:[1920,1080],QHD:[2560,1440],'4K':[3840,2160],QXGA:[
 Object.entries(PRE).forEach(([k,v])=>{const b=document.createElement('button');b.className='sm';b.textContent=k+' '+v[0]+'×'+v[1];b.onclick=()=>{$('rw').value=v[0];$('rh').value=v[1];};$('presets').appendChild(b)});
 const BR=[{a:20,max:4.4,rec:3.5,sq:'2.5SQ 이상'},{a:30,max:6.6,rec:5.2,sq:'4SQ 이상'},{a:40,max:8.8,rec:7.0,sq:'6SQ 이상'}];
 
-function fillPitch(){
-  const m=MODELS.find(x=>x.val===$('model').value),old=$('pitch').value;
-  $('pitch').innerHTML=m.p.map(p=>`<option value="${p}">P${p}</option>`).join('');
-  $('pitch').value=m.p.map(String).includes(old)?old:String(m.def);
+const MODELS=[["GSL-C6312","COB","1.25",600,337.5,27,2310000,25991510,480,270],["GSL-C6315","COB","1.56",600,337.5,27,1925000,25991511,384,216],["GSL-G6315","GOB","1.56",600,337.5,33,1870000,25991508,384,216],["GSL-G6318","GOB","1.875",600,337.5,33,1540000,25991509,320,180],["GSL-G6412","GOB","1.25",640,480,68.5,2750000,25775907,512,384],["GSL-G6415","GOB","1.53",640,480,68.5,2046000,25775908,416,312],["GSL-G6418","GOB","1.86",640,480,68.5,1815000,25775909,344,258],["GSL-G6420","GOB","2",640,480,68.5,1540000,25775910,320,240],["GSL-G6425","GOB","2.5",640,480,68.5,1430000,25775911,256,192],["GSL-HG6412","GOB","1.25",640,480,48,2310000,26507700,512,384],["GSL-HG6415","GOB","1.53",640,480,48,1870000,26507701,416,312],["GSL-HG6418","GOB","1.86",640,480,48,1507000,26507702,344,258],["GSL-HG6425","GOB","2.5",640,480,48,1210000,26507703,256,192],["GSL-HS6415","SMD","1.53",640,480,48,1650000,26507697,416,312],["GSL-HS6418","SMD","1.86",640,480,48,1342000,26507698,344,258],["GSL-HS6425","SMD","2.5",640,480,48,1100000,26507699,256,192],["GSL-S6315","SMD","1.56",600,337.5,33,1650000,25991505,384,216],["GSL-S6318","SMD","1.875",600,337.5,33,1320000,25991506,320,180],["GSL-S6325","SMD","2.5",600,337.5,33,726000,25991507,240,135],["GSL-S6412","SMD","1.25",640,480,68.5,2580000,25775902,512,384],["GSL-S6415","SMD","1.53",640,480,68.5,1925000,25775903,416,312],["GSL-S6418","SMD","1.86",640,480,68.5,1430000,25775904,344,258],["GSL-S6420","SMD","2",640,480,68.5,1386000,25775905,320,240],["GSL-S6425","SMD","2.5",640,480,68.5,1122000,25775906,256,192]].map(a=>({id:a[0],type:a[1],pitch:a[2],w:a[3],h:a[4],d:a[5],price:a[6],uid:a[7],px:a[8],py:a[9],spec:a[1]+' '+a[2]+'P'}));
+const MID=id=>MODELS.find(x=>x.id===id)||MODELS[0];
+function buildModelSelect(){
+  const sel=$('model'),keep=sel.value||'GSL-HS6415',groups={};
+  MODELS.forEach(m=>{const k=m.w+'×'+m.h;(groups[k]=groups[k]||[]).push(m)});
+  sel.innerHTML=Object.entries(groups).map(([k,a])=>`<optgroup label="캐비닛 ${k}mm">`+a.map(m=>`<option value="${m.id}">${m.id} (${m.spec})</option>`).join('')+'</optgroup>').join('');
+  sel.value=MODELS.some(m=>m.id===keep)?keep:MODELS[0].id;
 }
 function autoFit(){
-  const m=MODELS.find(x=>x.val===$('model').value);
-  const fn=$('fit').value==='ceil'?Math.ceil:$('fit').value==='floor'?Math.floor:Math.round;
+  const m=MID($('model').value);
+  const fn=$('fit').value==='ceil'?(v=>Math.ceil(v-1e-9)):$('fit').value==='floor'?(v=>Math.floor(v+1e-9)):Math.round;
   const W=+$('sw').value,H=+$('sh').value;
   if(W>0)$('cols').value=Math.max(1,fn(W/m.w));
   if(H>0)$('rows').value=Math.max(1,fn(H/m.h));
 }
 function spec(){
-  const [cw,ch,t]=$('model').value.split(',');
-  const cabW=+cw,cabH=+ch,pitch=Math.max(+$('pitch').value,0.01);
+  const m=MID($('model').value);
+  $('pitch').value='P'+m.pitch;
+  const cabW=m.w,cabH=m.h,pitch=+m.pitch;
   const cols=Math.max(1,Math.floor(+$('cols').value||1)),rows=Math.max(1,Math.floor(+$('rows').value||1));
-  const pxW=Math.round(cabW/pitch),pxH=Math.round(cabH/pitch);
-  return {cabW,cabH,type:t,pitch,cols,rows,pxW,pxH,pxCab:pxW*pxH,n:cols*rows,
+  const pxW=m.px,pxH=m.py;
+  return {m,cabW,cabH,type:m.type,pitch,cols,rows,pxW,pxH,pxCab:pxW*pxH,n:cols*rows,
     W:cabW*cols,H:cabH*rows,resW:pxW*cols,resH:pxH*rows};
 }
 function K(l,v,s){return `<div class="k"><b>${l}</b><span>${v}</span>${s?`<small>${s}</small>`:''}</div>`}
@@ -204,13 +202,17 @@ function calc(){
   autoFit();
   const s=spec();
   const total=s.resW*s.resH, area=s.W*s.H/1e6, diag=Math.hypot(s.W,s.H)/25.4;
+  const capK=+$('cap').value,theoK=Math.ceil(total/capK),perK=Math.floor(capK/s.pxCab),pracK=perK>0?Math.ceil(s.n/perK):NaN;
   $('kpi').innerHTML=
     K('총 캐비닛',F(s.n)+' 장',`${s.cols}열 × ${s.rows}행`)+
     K('설치 크기',`${F(s.W,1)} × ${F(s.H,1)} mm`,`${F(s.W/1000,2)} × ${F(s.H/1000,2)} m`)+
-    K('면적',F(area,2)+' ㎡',`대각선 약 ${F(diag,1)}인치`)+
+    K('회배(면적)',F(area,2)+' 회배',`${F(area,2)}㎡ = ${F(s.W/1000,2)}m × ${F(s.H/1000,2)}m`+(+$('sw').value>0&&+$('sh').value>0?` · 입력 크기 ${F($('sw').value*$('sh').value/1e6,2)}㎡`:''))+
+    K('대각선',F(diag,1)+' 인치')+
     K('최종 해상도',`${F(s.resW)} × ${F(s.resH)}`,`캐비닛당 ${s.pxW}×${s.pxH} px`)+
     K('최대 전력',F(area*(+$('wmax').value||0)/1000,2)+' kW',`전류 약 ${F(area*(+$('wmax').value||0)/220,1)} A`)+
-    K('평균 전력',F(area*(+$('wavg').value||0)/1000,2)+' kW');
+    K('평균 전력',F(area*(+$('wavg').value||0)/1000,2)+' kW')+
+    K('[이론] 포트 수',F(theoK)+' 포트',`${F(capK)}px/포트 기준`)+
+    K('[실무] 포트 수',perK>0?F(pracK)+' 포트':'허용량 초과',perK>0?`포트당 캐비닛 ${perK}장 이하`:'캐비닛 1장이 허용량 초과');
 
   // 비율
   const g=gcd(s.resW,s.resH), r=s.resW/s.resH;
@@ -259,8 +261,8 @@ function drawGrid(s,per){
 function summary(s,x){
   const t=[];
   t.push(`■ 사업명: ${$('proj').value||'(미입력)'}   설치장소: ${$('place').value||'(미입력)'}`);
-  t.push(`■ 구성: ${$('model').selectedOptions[0].text} / P${s.pitch} / ${s.cols}열 × ${s.rows}행 = ${s.n}장`);
-  t.push(`■ 설치 크기: 가로 ${F(s.W,1)}mm × 세로 ${F(s.H,1)}mm (${F(x.area,2)}㎡, 대각선 약 ${F(x.diag,1)}인치)`);
+  t.push(`■ 구성: ${s.m.id} (${s.m.spec}) / 캐비닛 ${s.m.w}×${s.m.h}mm / ${s.cols}열 × ${s.rows}행 = ${s.n}장`);
+  t.push(`■ 설치 크기: 가로 ${F(s.W,1)}mm × 세로 ${F(s.H,1)}mm (회배 ${F(x.area,2)}㎡, 대각선 약 ${F(x.diag,1)}인치)`);
   t.push(`■ 해상도: ${F(s.resW)} × ${F(s.resH)} px (비율 ${s.resW/x.g}:${s.resH/x.g}, 총 ${F(x.total)} px)`);
   t.push(`■ 전력(220V 단상): 최대 약 ${F(x.mk,2)}kW / 평균 약 ${F(x.ak,2)}kW, ${x.pick?x.pick.a+'A 차단기(배선 '+x.pick.sq+')':'40A × '+x.need+'회로 분할'} 권장`);
   t.push(`■ 컨트롤러: 포트당 ${F(x.cap)}px 기준 이론 ${F(x.theo)}포트 / 실무 ${isFinite(x.prac)?F(x.prac):'-'}포트`);
@@ -268,38 +270,32 @@ function summary(s,x){
   $('sum').value=t.join('\n');
 }
 
-// 크기 → 제품 제안
-const MODELS=[
-  {val:'640,480,i',name:'SMD/GOB 640×480',w:640,h:480,p:[1.25,2,2.5,4,5],def:2.5},
-  {val:'600,337.5,i',name:'COB 600×337.5',w:600,h:337.5,p:[1.5625,1.875,2.5,3.125],def:1.875},
-  {val:'960,960,o',name:'옥외형 960×960',w:960,h:960,p:[4,5,6.67,8,10],def:6.67},
-  {val:'1000,1000,o',name:'옥외형 1,000×1,000',w:1000,h:1000,p:[5,6.25,8,10],def:6.25}
-];
+// 크기 → 제품 제안 (단가표 모델 기준)
 function propose(){
   const W=+$('sw').value,H=+$('sh').value,box=$('prop');
-  if(!(W>0&&H>0)){box.innerHTML='<p class="note">①에 입력한 크기 기준으로 모델별·피치별 구성안을 비교합니다. [적용]을 누르면 모델과 피치가 ①에 반영됩니다.</p>';return}
-  const mode=$('fit').value,fn=mode==='ceil'?Math.ceil:mode==='floor'?Math.floor:Math.round;
+  if(!(W>0&&H>0)){box.innerHTML='<p class="note">②에 입력한 크기 기준으로 단가표 모델별 구성안을 비교합니다. [적용]을 누르면 모델이 ②에 반영됩니다.</p>';return}
+  const mode=$('fit').value,fn=mode==='ceil'?(v=>Math.ceil(v-1e-9)):mode==='floor'?(v=>Math.floor(v+1e-9)):Math.round;
   const wmax=+$('wmax').value||0;
-  const list=MODELS.map(m=>{
-    const cols=Math.max(1,fn(W/m.w)),rows=Math.max(1,fn(H/m.h));
-    const aw=cols*m.w,ah=rows*m.h;
-    return {m,cols,rows,aw,ah,ew:(aw-W)/W*100,eh:(ah-H)/H*100,score:Math.abs(aw-W)/W+Math.abs(ah-H)/H};
+  const groups={};MODELS.forEach(m=>{const k=m.w+'×'+m.h;(groups[k]=groups[k]||{w:m.w,h:m.h,name:k,models:[]}).models.push(m)});
+  const list=Object.values(groups).map(g=>{
+    const cols=Math.max(1,fn(W/g.w)),rows=Math.max(1,fn(H/g.h));
+    const aw=cols*g.w,ah=rows*g.h;
+    return {g,cols,rows,aw,ah,ew:(aw-W)/W*100,eh:(ah-H)/H*100,score:Math.abs(aw-W)/W+Math.abs(ah-H)/H};
   }).sort((a,b)=>a.score-b.score);
   const sg=v=>(v>0?'+':'')+F(v,1)+'%';
-  let h=`<table><thead><tr><th>추천</th><th>모델</th><th>구성</th><th>제안 크기(mm)</th><th>오차(가로/세로)</th><th>피치</th><th>해상도</th><th>최대전력</th><th></th></tr></thead><tbody>`;
+  let h=`<table><thead><tr><th>추천</th><th>캐비닛(mm)</th><th>구성</th><th>제안 크기(mm)</th><th>회배(㎡)</th><th>오차(가로/세로)</th><th>모델 (단가표)</th><th>피치</th><th>해상도</th><th>최대전력</th><th></th></tr></thead><tbody>`;
   list.forEach((x,i)=>{
-    const area=x.aw*x.ah/1e6;
-    x.m.p.forEach((p,j)=>{
-      const pw=Math.round(x.m.w/p),ph=Math.round(x.m.h/p);
+    const area=x.aw*x.ah/1e6,n=x.g.models.length;
+    x.g.models.forEach((m,j)=>{
       h+=`<tr${i===0?' style="background:#f3f8ff"':''}>`+
-        (j===0?`<td rowspan="${x.m.p.length}">${i===0?'<b class="ok">★ 최적</b>':(i+1)+'순위'}</td><td rowspan="${x.m.p.length}">${x.m.name}</td><td rowspan="${x.m.p.length}">${x.cols}열×${x.rows}행<br>(${x.cols*x.rows}장)</td><td rowspan="${x.m.p.length}">${F(x.aw,1)} × ${F(x.ah,1)}</td><td rowspan="${x.m.p.length}" class="${Math.abs(x.ew)<=5&&Math.abs(x.eh)<=5?'ok':'warn'}">${sg(x.ew)} / ${sg(x.eh)}</td>`:'')+
-        `<td>P${p}</td><td>${F(pw*x.cols)} × ${F(ph*x.rows)}</td><td>${F(area*wmax/1000,2)} kW</td>`+
-        `<td><button class="sm" data-v="${x.m.val}" data-p="${p}" data-c="${x.cols}" data-r="${x.rows}">적용</button></td></tr>`;
+        (j===0?`<td rowspan="${n}">${i===0?'<b class="ok">★ 최적</b>':(i+1)+'순위'}</td><td rowspan="${n}">${x.g.name}</td><td rowspan="${n}">${x.cols}열×${x.rows}행<br>(${x.cols*x.rows}장)</td><td rowspan="${n}">${F(x.aw,1)} × ${F(x.ah,1)}</td><td rowspan="${n}">${F(area,2)}</td><td rowspan="${n}" class="${Math.abs(x.ew)<=5&&Math.abs(x.eh)<=5?'ok':'warn'}">${sg(x.ew)} / ${sg(x.eh)}</td>`:'')+
+        `<td style="text-align:left">${m.id} (${m.spec})</td><td>P${m.pitch}</td><td>${F(m.px*x.cols)} × ${F(m.py*x.rows)}</td><td>${F(area*wmax/1000,2)} kW</td>`+
+        `<td><button class="sm" data-v="${m.id}">적용</button></td></tr>`;
     });
   });
-  box.innerHTML=h+'</tbody></table><p class="note">모델 규격 기준 정수 개 배치이므로 입력 크기와 오차가 생깁니다. 오차 ±5% 이내는 초록색입니다. 피치 목록은 제가 정한 후보값이며 실제 보유 제품에 맞게 확인하세요. 최대전력은 ③의 전력 밀도 기준 추정치입니다.</p>';
+  box.innerHTML=h+'</tbody></table><p class="note">모델·캐비닛 크기·피치는 첨부한 단가표(24개) 기준입니다. 캐비닛 규격 기준 정수 개 배치이므로 입력 크기와 오차가 생깁니다(±5% 이내는 초록색). 해상도는 캐비닛 규격÷피치로 계산한 값이며 모델별 사양서 값과 다를 수 있습니다. 최대전력은 ③의 전력 밀도 기준 추정치입니다.</p>';
   box.querySelectorAll('button[data-v]').forEach(b=>b.onclick=()=>{
-    $('model').value=b.dataset.v;fillPitch();$('pitch').value=b.dataset.p;calc();
+    $('model').value=b.dataset.v;calc();
     $('kpi').scrollIntoView({behavior:'smooth',block:'center'});
   });
 }
@@ -313,10 +309,12 @@ function rb(){const [a,b]=$('rr').value.split(',').map(Number);
   $('rbh').value=w>0?F(w*b/a,2):'';$('rbw2').value=h>0?F(h*a/b,2):''}
 ['rr','rbw','rbh2'].forEach(i=>$(i).addEventListener('input',rb));
 // 전체 연동
-['pitch','sw','sh','fit','wmax','wavg','cap','proj','place'].forEach(i=>$(i).addEventListener('input',calc));
-$('model').addEventListener('input',()=>{fillPitch();calc()});
+['sw','sh','fit','wmax','wavg','cap','proj','place'].forEach(i=>$(i).addEventListener('input',calc));
+$('model').addEventListener('input',calc);
+$('cols').addEventListener('input',()=>{const c=Math.floor(+$('cols').value);if(c>=1){$('sw').value=+(c*spec().cabW).toFixed(2);calc()}});
+$('rows').addEventListener('input',()=>{const r=Math.floor(+$('rows').value);if(r>=1){$('sh').value=+(r*spec().cabH).toFixed(2);calc()}});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').value);$('cmsg').textContent='복사되었습니다.'}catch(e){$('sum').select();$('cmsg').textContent='선택되었습니다. Ctrl+C로 복사하세요.'}};
-fillPitch();calc();
+buildModelSelect();calc();
 (function(){const names=['기본 사양','크기별 제안','전력·차단기','포트 설계','해상도 역산','화면 비율','제안서 요약'];
  names.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+t;b.onclick=()=>{try{$('sec'+(i+1)).scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}};$('nav').appendChild(b)})})();
 </script>
